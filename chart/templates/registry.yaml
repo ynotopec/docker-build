@@ -1,3 +1,24 @@
+{{- if .Values.registry.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: registry-data
+  labels:
+    {{- include "docker-build.labels" . | nindent 4 }}
+  annotations:
+    # Keep pushed images when the release is uninstalled.
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - {{ .Values.registry.persistence.accessMode | quote }}
+  {{- with .Values.registry.persistence.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.registry.persistence.size | quote }}
+---
+{{- end }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -20,6 +41,12 @@ metadata:
     {{- include "docker-build.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  {{- if .Values.registry.persistence.enabled }}
+  # A ReadWriteOnce volume cannot be attached to two pods at once during a
+  # rolling update, so stop the old registry before starting the new one.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       app: registry
@@ -63,5 +90,10 @@ spec:
               cpu: 500m
       volumes:
         - name: registry-storage
+          {{- if .Values.registry.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: registry-data
+          {{- else }}
           emptyDir:
             sizeLimit: {{ .Values.registry.storageSizeLimit | quote }}
+          {{- end }}

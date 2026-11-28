@@ -4,6 +4,8 @@ docker:
 
 registry:
   image: registry:2.8.3
+  # Same-namespace PVC provisioned and managed outside this release.
+  existingClaim: ""
   storageSizeLimit: 5Gi
 
 ingress:

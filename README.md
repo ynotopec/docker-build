@@ -65,6 +65,11 @@ le chart, leurs équivalents suivent la structure Helm usuelle :
 build et `registry:5000` reste en HTTP, tandis que l'Ingress termine TLS pour
 les clients externes.
 
+Pour conserver les images après recréation du pod registry, provisionner un PVC
+dans le namespace puis passer `REGISTRY_PVC=<nom-du-pvc>` au script de setup.
+Voir [Stockage de la registry](SETUP.md#stockage-de-la-registry) avant de migrer
+une installation existante.
+
 Endpoint : `http://<IP>:<PORT>/mcp`
 
 Le client doit envoyer :

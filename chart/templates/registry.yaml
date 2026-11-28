@@ -20,6 +20,11 @@ metadata:
     {{- include "docker-build.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  {{- if .Values.registry.existingClaim }}
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  {{- end }}
   selector:
     matchLabels:
       app: registry
@@ -63,5 +68,10 @@ spec:
               cpu: 500m
       volumes:
         - name: registry-storage
+          {{- if .Values.registry.existingClaim }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.registry.existingClaim | quote }}
+          {{- else }}
           emptyDir:
             sizeLimit: {{ .Values.registry.storageSizeLimit | quote }}
+          {{- end }}

@@ -55,6 +55,36 @@ helm upgrade --install docker-build ./chart \
   --set-string ingress.className=nginx
 ```
 
+### Stockage de la registry
+
+Par défaut, la registry stocke ses images dans un `emptyDir`. La recréation de
+son pod efface les images déjà poussées. Pour un déploiement durable, faire
+provisionner un PVC en mode `Filesystem` dans le même namespace, avec une classe
+de stockage adaptée au cluster. Un volume `ReadWriteOnce` suffit pour cette
+registry à un seul replica. Le volume doit être accessible en écriture au
+processus de la registry (UID/GID 1000).
+
+```bash
+KUBE_NAMESPACE="<namespace>" \
+TLS_HOST="registry.example.com" \
+CERT_MANAGER_CLUSTER_ISSUER="letsencrypt-production" \
+REGISTRY_PVC="registry-data" \
+./docker-build-setup.sh
+```
+
+Avec Helm directement, renseigner `registry.existingClaim: registry-data` dans
+le fichier de valeurs réutilisé à chaque upgrade. Le PVC est géré hors de la
+release Helm. En mode PVC, le Deployment utilise la stratégie `Recreate` et la
+registry est brièvement indisponible lors d'un rollout. Relancer le script sans
+`REGISTRY_PVC` réutilise le claim du Deployment existant.
+
+Pour migrer une registry sur `emptyDir`, suspendre les écritures et copier les
+images à conserver vers une registry temporaire **avant** de lancer le setup.
+Après le rollout, recopier les images dans la registry persistante et vérifier
+que les mêmes digests sont récupérables. Un PVC neuf démarre avec une registry
+vide. Pour une nouvelle installation, vérifier la persistance en poussant une
+image, en recréant le pod registry puis en tirant l'image par digest.
+
 ### Côté Client (Agent)
 
 En mode stdio, le client lance le serveur MCP localement. Sa machine doit donc

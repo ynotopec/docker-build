@@ -19,6 +19,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHART_DIR="$SCRIPT_DIR/chart"
 TLS_HOST="${TLS_HOST:-}"
 CERT_MANAGER_CLUSTER_ISSUER="${CERT_MANAGER_CLUSTER_ISSUER:-}"
+REGISTRY_PVC="${REGISTRY_PVC:-}"
 
 kubectl() { command kubectl -n "$NS" "$@"; }
 
@@ -41,6 +42,17 @@ fi
 if ! command -v helm >/dev/null 2>&1; then
     echo "Error: helm is required to deploy the Docker Build Factory." >&2
     exit 1
+fi
+
+# Keep the mounted claim when re-running setup without a storage override.
+if [[ -z "$REGISTRY_PVC" ]]; then
+    REGISTRY_PVC="$(kubectl get deployment/registry --ignore-not-found \
+        -o 'jsonpath={.spec.template.spec.volumes[?(@.name=="registry-storage")].persistentVolumeClaim.claimName}')"
+fi
+pvc_name_pattern='^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$'
+if [[ -n "$REGISTRY_PVC" ]] && [[ ! "$REGISTRY_PVC" =~ $pvc_name_pattern || ${#REGISTRY_PVC} -gt 253 ]]; then
+    echo "Error: REGISTRY_PVC must be a valid PVC name." >&2
+    exit 2
 fi
 
 echo "═══════════════════════════════════════════════════════"
@@ -78,6 +90,9 @@ helm_args+=(
     --set-string "ingress.host=$TLS_HOST"
     --set-string "certManager.clusterIssuer=$CERT_MANAGER_CLUSTER_ISSUER"
 )
+if [[ -n "$REGISTRY_PVC" ]]; then
+    helm_args+=(--set-string "registry.existingClaim=$REGISTRY_PVC")
+fi
 helm "${helm_args[@]}"
 
 # Helm starts both workloads before waiting. Keep explicit checks to provide a

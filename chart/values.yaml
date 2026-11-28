@@ -4,7 +4,14 @@ docker:
 
 registry:
   image: registry:2.8.3
+  # Used only when persistence.enabled is false.
   storageSizeLimit: 5Gi
+  persistence:
+    enabled: true
+    size: 5Gi
+    # Empty string uses the cluster default StorageClass.
+    storageClassName: ""
+    accessMode: ReadWriteOnce
 
 ingress:
   className: ""

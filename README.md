@@ -65,6 +65,12 @@ le chart, leurs équivalents suivent la structure Helm usuelle :
 build et `registry:5000` reste en HTTP, tandis que l'Ingress termine TLS pour
 les clients externes.
 
+La registry est persistante par défaut : le chart crée un PVC de 5 Gi
+(`registry.persistence.enabled=true`, `registry.persistence.size`). Le PVC est
+conservé lors d'un `helm uninstall` (`helm.sh/resource-policy: keep`). Pour
+revenir à un stockage éphémère, utiliser
+`--set registry.persistence.enabled=false`.
+
 Endpoint : `http://<IP>:<PORT>/mcp`
 
 Le client doit envoyer :

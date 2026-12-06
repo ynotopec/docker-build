@@ -16,6 +16,9 @@ registry:
 ingress:
   className: ""
   host: ""
+  # Extra hostnames (aliases) served by the same registry ingress and
+  # included in the TLS certificate.
+  additionalHosts: []
   annotations: {}
   tls:
     secretName: docker-build-registry-tls

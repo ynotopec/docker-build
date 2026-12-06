@@ -1,5 +1,6 @@
 {{- $host := required "ingress.host is required because registry TLS is mandatory" .Values.ingress.host }}
 {{- $clusterIssuer := required "certManager.clusterIssuer is required because registry TLS is mandatory" .Values.certManager.clusterIssuer }}
+{{- $hosts := concat (list $host) (.Values.ingress.additionalHosts | default list) }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -16,7 +17,8 @@ spec:
   ingressClassName: {{ . | quote }}
   {{- end }}
   rules:
-    - host: {{ $host | quote }}
+    {{- range $hosts }}
+    - host: {{ . | quote }}
       http:
         paths:
           - path: /
@@ -26,7 +28,10 @@ spec:
                 name: registry
                 port:
                   number: 5000
+    {{- end }}
   tls:
     - hosts:
-        - {{ $host | quote }}
+        {{- range $hosts }}
+        - {{ . | quote }}
+        {{- end }}
       secretName: {{ required "ingress.tls.secretName is required because registry TLS is mandatory" .Values.ingress.tls.secretName | quote }}

@@ -78,6 +78,14 @@ export KUBECTL=/workspace/kubectl        # only if kubectl is off-PATH
 - Building requires a `Dockerfile` in the context directory; the script fails
   locally before touching the cluster if it is missing.
 - Tag images explicitly with a version/SHA — never `latest` (blocked by policy).
+- **Deploying the built image in a Deployment?** Reference it by its public
+  FQDN (`TLS_HOST/IMAGE`, e.g. `registry.example.com/myapp:1.2.3`), not the
+  short name `registry:5000/...`. The kubelet resolves image names with the
+  host's DNS (often the systemd-resolved stub `127.0.0.53`), which knows
+  nothing about cluster service names — the short name only works inside pods
+  of the same namespace. Symptom: `ImagePullBackOff` with
+  `lookup registry on 127.0.0.53:53: server misbehaving`. See SETUP.md,
+  « Pull d'images : nom court vs FQDN ».
 
 ## MCP vs CLI
 

@@ -145,6 +145,26 @@ kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker push registry:5000/myap
 | Outils MCP absents | Redémarrer l'agent |
 | `pods "docker-build" not found` | `docker-build-setup.sh` n'a pas été exécuté (`install.sh` ne déploie pas le K8s) |
 | `Error: TLS_HOST is required` | Définir `TLS_HOST` et `CERT_MANAGER_CLUSTER_ISSUER` (non générés dans `.env`) |
+| `ImagePullBackOff` : `lookup registry on 127.0.0.53:53: server misbehaving` | Voir « Pull d'images : nom court vs FQDN » ci-dessous |
+
+## Pull d'images : nom court vs FQDN
+
+Le kubelet résout les noms d'images avec le DNS de **l'hôte** (souvent le stub
+systemd-resolved `127.0.0.53`), pas avec le DNS du cluster (CoreDNS). Le nom
+court `registry:5000/...` n'est donc résolvable **que depuis les pods**
+(search domain `<namespace>.svc.cluster.local`).
+
+Conséquences pour déployer une image construite ici :
+
+- **Référence d'image à utiliser : le FQDN public** `TLS_HOST/...`
+  (ex. `registry.example.com/mon-app:1.0`), résolvable par le DNS Internet
+  normal depuis le kubelet. C'est la seule référence portable entre nœuds.
+- Le nom court `registry:5000/...` fonctionne uniquement dans les pods du
+  même namespace (build, push interne via le pod docker-build).
+- Éviter `/etc/hosts` sur l'hôte : une IP par namespace, conflit garanti si
+  plusieurs namespaces déploient chacun leur registry.
+- Erreur typique si le nom court est utilisé dans un Deployment :
+  `dial tcp: lookup registry on 127.0.0.53:53: server misbehaving`.
 
 ## Reproduire l’installation
 

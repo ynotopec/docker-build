@@ -60,7 +60,11 @@ fi
 
 mkdir -p "$(dirname "$VENV_DIR")" "$UNIT_DIR"
 PYTHON_BIN="${PYTHON_BIN:-$(command -v python3)}"
-uv venv --python "$PYTHON_BIN" "$VENV_DIR"
+# Idempotent: reuse an existing venv (uv venv errors if the directory exists);
+# dependencies are still refreshed by the uv pip install below.
+if [[ ! -x "$VENV_DIR/bin/python" ]]; then
+    uv venv --python "$PYTHON_BIN" "$VENV_DIR"
+fi
 uv pip install --python "$VENV_DIR/bin/python" --upgrade -r "$PROJECT_DIR/mcp/requirements.txt"
 
 HERMES_CONFIG="${HERMES_CONFIG:-$HOME/.hermes/config.yaml}"

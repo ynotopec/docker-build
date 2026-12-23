@@ -19,6 +19,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHART_DIR="$SCRIPT_DIR/chart"
 TLS_HOST="${TLS_HOST:-}"
 CERT_MANAGER_CLUSTER_ISSUER="${CERT_MANAGER_CLUSTER_ISSUER:-}"
+# Comma-separated extra hostnames (aliases/SANs) for the registry Ingress.
+TLS_ADDITIONAL_HOSTS="${TLS_ADDITIONAL_HOSTS:-}"
 
 kubectl() { command kubectl -n "$NS" "$@"; }
 
@@ -78,6 +80,10 @@ helm_args+=(
     --set-string "ingress.host=$TLS_HOST"
     --set-string "certManager.clusterIssuer=$CERT_MANAGER_CLUSTER_ISSUER"
 )
+if [[ -n "$TLS_ADDITIONAL_HOSTS" ]]; then
+    # helm parses {a,b,c} as a list -> ingress.additionalHosts
+    helm_args+=(--set "ingress.additionalHosts={$TLS_ADDITIONAL_HOSTS}")
+fi
 helm "${helm_args[@]}"
 
 # Helm starts both workloads before waiting. Keep explicit checks to provide a

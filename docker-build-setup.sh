@@ -61,7 +61,7 @@ echo "→ Deploying Docker build pod and registry with Helm..."
 # Adopt resources created by releases older than the Helm chart. Missing
 # resources are expected on a clean install. These metadata-only operations are
 # safe to repeat and prevent Helm from rejecting the migration.
-for resource in pod/docker-build deployment/registry service/registry; do
+for resource in deployment/docker-build deployment/registry service/registry; do
     if kubectl get "$resource" >/dev/null 2>&1; then
         kubectl label "$resource" app.kubernetes.io/managed-by=Helm --overwrite
         kubectl annotate "$resource" \

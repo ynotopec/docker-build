@@ -34,7 +34,7 @@ if [[ -f "$SCRIPT_DIR/.env" ]]; then
 fi
 
 NS="${KUBE_NAMESPACE:?KUBE_NAMESPACE must be set in .env or the environment}"
-POD="${BUILD_POD:-docker-build}"
+POD="${BUILD_POD:-deploy/docker-build}"
 REGISTRY="${REGISTRY_URL:-registry:5000}"
 
 # Resolve kubectl: explicit override, then PATH, then the usual user-local dirs.
@@ -54,12 +54,12 @@ k() { "$KUBECTL_BIN" -n "$NS" "$@"; }
 
 # Wait until the build pod exists and its Docker daemon answers.
 ensure_pod() {
-    if ! k get pod "$POD" &>/dev/null; then
+    if ! k get "$POD" &>/dev/null; then
         echo "[✗] Pod $POD not found in namespace $NS." >&2
         echo "    Deploy it first: KUBE_NAMESPACE=$NS TLS_HOST=... CERT_MANAGER_CLUSTER_ISSUER=... ./docker-build-setup.sh" >&2
         exit 1
     fi
-    k wait pod/"$POD" --for=condition=ready --timeout=120s >/dev/null
+    k wait "$POD" --for=condition=available --timeout=120s >/dev/null
 }
 
 cmd_build() {

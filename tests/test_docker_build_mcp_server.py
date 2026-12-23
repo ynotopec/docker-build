@@ -17,7 +17,7 @@ SPEC.loader.exec_module(SERVER)
 
 class BrandingTests(unittest.TestCase):
     def test_uses_docker_build_resource_and_tool_names(self):
-        self.assertEqual(SERVER.POD, "docker-build")
+        self.assertEqual(SERVER.POD, "deploy/docker-build")
         self.assertEqual(
             SERVER.TOOL_NAMES,
             [

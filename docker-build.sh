@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NS="${KUBE_NAMESPACE:?KUBE_NAMESPACE must be set}"
-POD_NAME="docker-build"
+POD_NAME="deploy/docker-build"
 REGISTRY_HOST="registry:5000"
 
 image_name="${1:?Usage: docker-build.sh IMAGE_NAME [BUILD_CONTEXT_DIR]}"
@@ -22,14 +22,14 @@ fi
 kubectl() { command kubectl -n "$NS" "$@"; }
 
 # 1. Deploy pod (idempotent, only if it doesn't exist)
-if kubectl get pod "$POD_NAME" &>/dev/null; then
+if kubectl get "$POD_NAME" &>/dev/null; then
     echo "[✓] Pod $POD_NAME already exists."
 else
     echo "[→] Deploying Docker build pod to namespace $NS..."
-    kubectl apply -f "$SCRIPT_DIR/docker-build-pod.yaml"
+    kubectl apply -f "$SCRIPT_DIR/docker-build-deployment.yaml"
 fi
 echo "[→] Waiting for pod and Docker daemon to be ready..."
-kubectl wait pod/"$POD_NAME" --for=condition=ready --timeout=60s
+kubectl wait "$POD_NAME" --for=condition=available --timeout=60s
 echo "[✓] Pod ready."
 
 # Keep Docker's layer cache by default. Pruning before every build makes repeat

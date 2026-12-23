@@ -76,7 +76,7 @@ def find_kubectl() -> str:
 
 
 NS = os.environ.get("KUBE_NAMESPACE")
-POD = "docker-build"
+POD = "deploy/docker-build"
 REGISTRY = "registry:5000"
 DOCKER_INFO_ATTEMPTS = 5
 DOCKER_INFO_TIMEOUT_SECONDS = 5
@@ -146,8 +146,8 @@ def validate_image_name(image_name: str) -> str:
 def ensure_pod() -> bool:
     try:
         status = run_kubectl([
-            "get", "pod", POD, "-o",
-            "jsonpath={.status.conditions[?(@.type=='Ready')].status}",
+            "get", POD, "-o",
+            "jsonpath={.status.conditions[?(@.type=='Available')].status}",
         ])
     except RuntimeError:
         return False
@@ -216,7 +216,7 @@ def _docker_build(
             raise ValueError(f"Duplicate normalized build context path: {normalized_path}")
         validated_files[normalized_path] = content
     if not ensure_pod():
-        raise RuntimeError("Docker build pod not running. Deploy: kubectl apply -f docker-build-pod.yaml")
+        raise RuntimeError("Docker build pod not running. Deploy: kubectl apply -f docker-build-deployment.yaml")
     ensure_dockerd()
     encoded_context = _create_build_context(dockerfile_content, validated_files)
     build_dir = f"/tmp/docker-build-{uuid.uuid4().hex}"

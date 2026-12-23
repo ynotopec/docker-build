@@ -159,13 +159,13 @@ Exécuter les commandes suivantes **dans le même environnement que l'agent** :
 
 # 2. La session vise-t-elle le bon cluster et le bon namespace ?
 kubectl config current-context
-kubectl -n "$KUBE_NAMESPACE" get pod docker-build
+kubectl -n "$KUBE_NAMESPACE" get deploy/docker-build
 
 # 3. Le daemon Docker du pod répond-il ?
-kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker info
+kubectl -n "$KUBE_NAMESPACE" exec deploy/docker-build -- docker info
 
 # 4. Les images sont-elles encore dans ce pod ?
-kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker images
+kubectl -n "$KUBE_NAMESPACE" exec deploy/docker-build -- docker images
 ```
 
 Interprétation :
@@ -258,7 +258,7 @@ Utiliser docker_run avec:
 | Problème | Solution |
 |----------|----------|
 | Pod non trouvé | Vérifier `kubectl get pods` dans le namespace |
-| dockerd ne démarre pas | Vérifier les logs `kubectl logs docker-build` |
+| dockerd ne démarre pas | Vérifier les logs `kubectl logs deploy/docker-build` |
 | Push échoue | Vérifier `insecure-registry` dans le pod |
 | Outils non visibles | Redémarrer le client après modification de sa configuration |
 | Outils absents dans une nouvelle session | Vérifier le profil/configuration chargé et utiliser des chemins absolus |
@@ -273,5 +273,5 @@ Utiliser docker_run avec:
 | `README.md` | Ce fichier |
 | `../docker-build.sh` | Script build one-command (usine) |
 | `../chart/` | Chart Helm de l'usine et Ingress TLS obligatoire |
-| `../docker-build-pod.yaml` | Manifest pod K8s historique |
+| `../docker-build-deployment.yaml` | Manifest Deployment K8s historique |
 | `../registry.yaml` | Manifest registry K8s historique |

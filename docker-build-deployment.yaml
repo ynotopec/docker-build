@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docker-build
+  labels:
+    app: docker-build
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: docker-build
+  template:
+    metadata:
+      labels:
+        app: docker-build
+    spec:
+      containers:
+      - name: docker
+        image: docker:24-dind
+        args: ["--insecure-registry", "registry:5000"]
+        securityContext:
+          privileged: true
+        resources:
+          requests:
+            cpu: 500m
+            memory: 2Gi
+          limits:
+            cpu: "4"
+            memory: 8Gi
+        startupProbe:
+          exec:
+            command: ["docker", "info"]
+          periodSeconds: 1
+          failureThreshold: 60
+        readinessProbe:
+          exec:
+            command: ["docker", "info"]
+          periodSeconds: 5
+        volumeMounts:
+        - name: docker-storage
+          mountPath: /var/lib/docker
+      volumes:
+      - name: docker-storage
+        emptyDir:
+          sizeLimit: 5Gi

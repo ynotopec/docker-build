@@ -55,7 +55,7 @@ ses variables (`KUBE_NAMESPACE`, `TLS_HOST`, `CERT_MANAGER_CLUSTER_ISSUER`) doiv
 être passées explicitement ou exportées. `TLS_HOST` et `CERT_MANAGER_CLUSTER_ISSUER`
 ne sont pas générés dans `.env` par `install.sh`.
 
-Ne pas appliquer `docker-build-pod.yaml` ou `registry.yaml` seuls avec `kubectl` :
+Ne pas appliquer `docker-build-deployment.yaml` ou `registry.yaml` seuls avec `kubectl` :
 ces manifestes ne créent ni Ingress ni TLS. `docker-build-setup.sh` peut les
 adopter ensuite, mais le résultat n'est pas une installation complète.
 

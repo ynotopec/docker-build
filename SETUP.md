@@ -119,7 +119,7 @@ export CERT_MANAGER_CLUSTER_ISSUER="letsencrypt-production"
 ./docker-build.sh myapp:latest ./mon-projet/
 
 # Push (optionnel, si image utile ailleurs)
-kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker push registry:5000/myapp:latest
+kubectl -n "$KUBE_NAMESPACE" exec deploy/docker-build -- docker push registry:5000/myapp:latest
 ```
 
 ## Récapitulatif des fichiers
@@ -128,8 +128,8 @@ kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker push registry:5000/myap
 |---------|------|
 | `docker-build-setup.sh` | Déploiement complet de l'usine (server) |
 | `docker-build.sh` | Build one-command |
-| `chart/` | Chart Helm (pod, registry et Ingress TLS obligatoire) |
-| `docker-build-pod.yaml` | Manifest pod historique utilisé par `docker-build.sh` en secours |
+| `chart/` | Chart Helm (deployment, registry et Ingress TLS obligatoire) |
+| `docker-build-deployment.yaml` | Manifest Deployment historique utilisé par `docker-build.sh` en secours |
 | `registry.yaml` | Manifest registry historique |
 | `mcp/docker-build-mcp-server.py` | Serveur MCP (7 outils) |
 | `mcp/README.md` | Documentation pour les agents |
@@ -138,12 +138,12 @@ kubectl -n "$KUBE_NAMESPACE" exec docker-build -- docker push registry:5000/myap
 
 | Problème | Solution |
 |----------|----------|
-| Pod non prêt | `kubectl logs docker-build` |
+| Pod non prêt | `kubectl logs deploy/docker-build` |
 | dockerd ne démarre pas | Vérifier `--insecure-registry` flag |
 | Push interne échoue | Vérifier que `registry:5000` est joignable depuis le pod |
 | Certificat absent | Vérifier le `ClusterIssuer`, cert-manager, l'Ingress et le DNS de `TLS_HOST` |
 | Outils MCP absents | Redémarrer l'agent |
-| `pods "docker-build" not found` | `docker-build-setup.sh` n'a pas été exécuté (`install.sh` ne déploie pas le K8s) |
+| `deployments "docker-build" not found` | `docker-build-setup.sh` n'a pas été exécuté (`install.sh` ne déploie pas le K8s) |
 | `Error: TLS_HOST is required` | Définir `TLS_HOST` et `CERT_MANAGER_CLUSTER_ISSUER` (non générés dans `.env`) |
 | `ImagePullBackOff` : `lookup registry on 127.0.0.53:53: server misbehaving` | Voir « Pull d'images : nom court vs FQDN » ci-dessous |
 

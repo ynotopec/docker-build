@@ -12,6 +12,10 @@ spec:
       args: ["--insecure-registry", "registry:5000"]
       securityContext:
         privileged: true
+      {{- with .Values.docker.resources }}
+      resources:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       startupProbe:
         exec:
           command: ["docker", "info"]

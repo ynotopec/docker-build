@@ -1,6 +1,17 @@
 docker:
   image: docker:24-dind
   storageSizeLimit: 5Gi
+  # Resource requests/limits for the DinD build pod. Defaults make the pod
+  # Burstable instead of BestEffort, so the kubelet no longer evicts it first
+  # under node memory pressure. Tune to your workload: raise limits.memory for
+  # large image builds (an exceeded memory limit OOMKills the build).
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+    limits:
+      cpu: "4"
+      memory: 8Gi
 
 registry:
   image: registry:2.8.3
